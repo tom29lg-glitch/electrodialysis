@@ -65,3 +65,13 @@ CEM ~ 6200 mol/m3, AEM ~ 9000 mol/m3 (fourchette 0,2-0,4 g/g : 4600-9300 et 6800
 
     python validation_xie.py --tag cmem_iec --rendement 0.82 --cmem 6200 --cmem-aem 9000 --rapide
     python optimisation.py --balayage VR --valeurs 5,10,20,40 --modes frac --ratio-aem 1.46 --base cmem=6200 --suffixe _membranes_xie --objectif 0.999
+
+## Vérification des hypothèses dans la littérature (25/11/2026)
+
+- Rendement de courant 0,82 : dans la fourchette publiée, environ 70 % pour un grand empilement industriel
+  et 80 à 90 % pour des empilements recirculés (brevets US 12268993 et 4750983).
+- Taux d'eau des membranes : Neosepta CMX, capacité 1,62 meq/g, gonflement 18 %, charge fixe 8,8 mol/L d'eau ;
+  Fujifilm type 10 : 1,67 meq/g, 21 %, 7,95 mol/L (Membranes 2019, 9, 145, tableau 3). Avec 1,85 meq/g (Xie),
+  on obtiendrait 7400 à 10 300 mol/m3 : 6200 est une borne basse. Les résultats changent peu entre 4600 et 9300.
+- Partage K pour Sr2+ : K = 3 ou 10 dans la CEM ne change rien (33,4 % retiré au courant limite dans les trois cas) :
+  le transport est limité côté solution, pas par la membrane.
