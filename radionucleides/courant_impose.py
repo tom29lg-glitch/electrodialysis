@@ -9,7 +9,7 @@
 i_lim : courant limite moyen de Leveque cote CEM (voir courbe_iv.py), sauf si --ilim est donne
 (par exemple le plateau lu sur la courbe courant-tension calculee).
 Methode : montee en tension par paliers jusqu'a depasser le courant cible, puis un calcul a
-courant impose (tension inconnue, ED_CURRENT dans solver.py) depuis la solution juste en dessous.
+courant impose (tension inconnue, ED_CURRENT dans solveur_cellule_2d.py) depuis la solution juste en dessous.
 """
 import argparse
 import json
@@ -29,7 +29,7 @@ from courbe_iv import leveque, mesures, geometrie
 def solve(env, out, log, **kw):
     e = dict(env, ED_OUTPUT_NPZ=str(out), **{k: str(v) for k, v in kw.items()})
     with log.open('w') as fh:
-        subprocess.run([sys.executable, str(ROOT / 'solver.py')], cwd=ROOT, env=e, stdout=fh, stderr=subprocess.STDOUT)
+        subprocess.run([sys.executable, str(ROOT / 'solveur_cellule_2d.py')], cwd=ROOT, env=e, stdout=fh, stderr=subprocess.STDOUT)
     return out.exists() and bool(np.load(out)['converged'])
 
 
@@ -110,10 +110,10 @@ def main():
                puissance_W_m2=Uf * If, maillage=f'{nxt}x{ny}')
     (folder / 'resume.json').write_text(json.dumps(res, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(json.dumps(res, indent=2, ensure_ascii=False))
-    subprocess.run([sys.executable, str(ROOT / 'visualization.py'), '--input', str(final), '--output', str(folder / 'figures')],
+    subprocess.run([sys.executable, str(ROOT / 'figures_solution.py'), '--input', str(final), '--output', str(folder / 'figures')],
                    cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     if a.tracer:
-        subprocess.run([sys.executable, str(ROOT / 'tracer.py'), str(final), '--species', a.tracer], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / 'transport_traceur.py'), str(final), '--species', a.tracer], cwd=ROOT, check=True)
     print(f'Resultats : {folder}')
 
 

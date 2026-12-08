@@ -5,7 +5,7 @@
     python validation_comsol.py --rapide   # maillage 45 x 18 (~15 s), pour un essai
 
 Cas COMSOL : NaCl 0,5 M, 1,5 V, D_Na = 2,5e-9, D_Cl = 2e-9 m2/s, cMem = 0, 500 et 1000 mol/m3.
-Pour chaque cMem, la tension est montee de 0 a 1,5 V par paliers adaptatifs (comme main.py).
+Pour chaque cMem, la tension est montee de 0 a 1,5 V par paliers adaptatifs (comme calcul_cellule.py).
 Resultats : resultats/validation_comsol_<maillage>_<date>/ (solutions + figures/ + comparaison.txt).
 """
 import argparse
@@ -36,7 +36,7 @@ def run_case(cmem, nx, ny, folder):
         out = steps / f'etape_{n:03d}.npz'
         e = dict(env, ED_VOLTAGE=str(trial), ED_OUTPUT_NPZ=str(out), ED_INIT_NPZ=str(prev))
         with (steps / 'dernier_calcul.log').open('w') as log:
-            subprocess.run([sys.executable, str(ROOT / 'solver.py')], cwd=ROOT, env=e, stdout=log, stderr=subprocess.STDOUT)
+            subprocess.run([sys.executable, str(ROOT / 'solveur_cellule_2d.py')], cwd=ROOT, env=e, stdout=log, stderr=subprocess.STDOUT)
         ok = out.exists() and bool(np.load(out)['converged'])
         if ok:
             V, prev = trial, out

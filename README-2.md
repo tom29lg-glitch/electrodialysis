@@ -101,7 +101,7 @@ Pour une première simulation, il est conseillé de conserver les paramètres d�
 Dans le terminal de VS Code, depuis le dossier du projet :
 
 ```bash
-python main.py
+python calcul_cellule.py
 ```
 
 **Étape 3 — Attendre la fin du calcul**
@@ -206,16 +206,16 @@ Un maillage plus fin ne garantit pas automatiquement un résultat exact : il fau
 
 | Fichier | Rôle |
 |---|---|
-| `main.py` | Lance et organise toute la simulation. |
+| `calcul_cellule.py` | Lance et organise toute la simulation. |
 | `config.json` | Contient les paramètres à modifier. |
-| `solver.py` | Effectue les calculs physiques et numériques. |
-| `visualization.py` | Génère les graphiques. |
-| `validation.py` | Vérifie certains résultats numériques. |
+| `solveur_cellule_2d.py` | Effectue les calculs physiques et numériques. |
+| `figures_solution.py` | Génère les graphiques. |
+| `controle_bilans.py` | Vérifie certains résultats numériques. |
 | `export_csv.py` | Exporte les résultats dans un fichier CSV. |
-| `continuation.py` | Ancien script de continuation en tension, conservé séparément. |
+| `archives/continuation_v28_*.py` | Ancien script de continuation en tension, déplacé dans `archives/`. |
 | `requirements.txt` | Liste les bibliothèques Python nécessaires. |
 
-**Pour une utilisation normale, il suffit de modifier `config.json` et de lancer `main.py`.** Il n'est pas nécessaire de modifier les autres scripts.
+**Pour une utilisation normale, il suffit de modifier `config.json` et de lancer `calcul_cellule.py`.** Il n'est pas nécessaire de modifier les autres scripts.
 
 ## 8. Comment travailler à plusieurs avec GitHub ?
 
@@ -253,12 +253,12 @@ Cependant :
 
 Avec `ED_WIDTHS=0.001,0.0002,0.001,0.0002,0.001`, `ED_VELOCITY_PROFILE=poiseuille` et `grading = 1`, le solveur redonne exactement les résultats V28.
 
-**Radionucléide en traces (`tracer.py`)** : Nernst–Planck pour une espèce en traces (Cs⁺, Sr²⁺, Co²⁺…) dans le potentiel déjà calculé, même discrétisation que `solver.py`, Donnan généralisé avec un coefficient de partage K par membrane (K = 1 : Donnan idéal).
+**Radionucléide en traces (`transport_traceur.py`)** : Nernst–Planck pour une espèce en traces (Cs⁺, Sr²⁺, Co²⁺…) dans le potentiel déjà calculé, même discrétisation que `solveur_cellule_2d.py`, Donnan généralisé avec un coefficient de partage K par membrane (K = 1 : Donnan idéal).
 
 ```bash
-python tracer.py resultats/<dossier>/solution.npz --species Cs+
-python tracer.py resultats/<dossier>/solution.npz --species Sr2+ --c-in 0.0376 --K-cem 1
-python tracer.py resultats/<dossier>/solution.npz --z 2 --D 0.79e-9   # espèce quelconque
+python transport_traceur.py resultats/<dossier>/solution.npz --species Cs+
+python transport_traceur.py resultats/<dossier>/solution.npz --species Sr2+ --c-in 0.0376 --K-cem 1
+python transport_traceur.py resultats/<dossier>/solution.npz --z 2 --D 0.79e-9   # espèce quelconque
 ```
 
 Sorties : `tracer_<espece>.npz` et `.json` (élimination en un passage, rapport élimination traceur / sel, nombre de transport dans la CEM, facteur de séparation par rapport à Na⁺).
@@ -270,7 +270,7 @@ Test de cohérence : `--species Na+ --D 2.5e-9 --c-in 500` redonne c_Na du solve
 Les figures 5 à 9 du PDF COMSOL sont numérisées dans `references/comsol_figures_numerisees.npz` (script : `references/numerisation_figures_comsol.py`). `comparaison_comsol.py` trace les résultats Python sur les mêmes coupes et écrit un tableau d'écarts.
 
 1. Dans `config.json` : `nx_regions = [20, 20, 100, 20, 20]`, `ny = 60`, `grading = [10, 2, 10, 2, 10]`, D de COMSOL (2,5e-9 et 2e-9), tension 1,5 V.
-2. Lancer `main.py` trois fois, avec `charge_cem` / `charge_aem` = −1000 / 1000, −500 / 500 et 0 / 0.
+2. Lancer `calcul_cellule.py` trois fois, avec `charge_cem` / `charge_aem` = −1000 / 1000, −500 / 500 et 0 / 0.
 3. Comparer :
 
 ```bash
@@ -282,4 +282,4 @@ Résultat sur le maillage 180 × 60 (`resultats/comparaison_comsol_180x60/`) : p
 
 ### Limites de la V29
 
-Le solveur principal reste construit pour deux espèces monovalentes, Na⁺ et Cl⁻ (sel porteur). Les radionucléides sont traités en traces par `tracer.py` : valable tant que leur concentration reste très inférieure à celle du sel. Un sel porteur multi-ions (Na₂SO₄, Ca(NO₃)₂) ou un radionucléide majoritaire demanderait une extension du solveur. Le fonctionnement en recirculation (évolution temporelle des réservoirs) n'est pas encore modélisé.
+Le solveur principal reste construit pour deux espèces monovalentes, Na⁺ et Cl⁻ (sel porteur). Les radionucléides sont traités en traces par `transport_traceur.py` : valable tant que leur concentration reste très inférieure à celle du sel. Un sel porteur multi-ions (Na₂SO₄, Ca(NO₃)₂) ou un radionucléide majoritaire demanderait une extension du solveur. Le fonctionnement en recirculation (évolution temporelle des réservoirs) n'est pas encore modélisé.

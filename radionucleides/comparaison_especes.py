@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Comparaison de plusieurs radionucleides en traces, dans les conditions de reference (essai A2 de Xie).
 
-    python especes.py                         # Cs+, Sr2+, Co2+, Mn2+ ; modes courant (Xie) et frac (recommande)
-    python especes.py --figures-seulement
+    python comparaison_especes.py                         # Cs+, Sr2+, Co2+, Mn2+ ; modes courant (Xie) et frac (recommande)
+    python comparaison_especes.py --figures-seulement
 
 Hypotheses de reference : membranes CEM 6200 / AEM 9000 mol/m3, rendement 0,82, vitesse effective,
 NaCl equivalent 31,2 mol/m3, VR 1:10. Les especes sont en traces : elles ne modifient pas le champ du sel,

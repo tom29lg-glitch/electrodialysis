@@ -16,7 +16,6 @@ if __name__=='__main__':
     a=load(sys.argv[1]); box=list(map(int,sys.argv[2:6]))
     c,r=grid(a,box); print('cols',np.round(c,1)); print('rows',np.round(r,1))
 import numpy as np, json
-from dig import load, grid
 def mask(s,color):
     r,g,b=s[...,0],s[...,1],s[...,2]
     if color=='blue':  return (b>r+80)&(b>g+40)

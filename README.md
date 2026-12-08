@@ -13,7 +13,7 @@ Chaque dossier se lance depuis lui-même et écrit ses résultats dans son propr
 
 ```bash
 cd reference_comsol && python validation_comsol.py --rapide
-cd radionucleides && python main.py
+cd radionucleides && python calcul_cellule.py
 ```
 
 Un calcul réussi ne garde que la solution finale, les figures, les CSV, le résumé et le journal du calcul final : les étapes intermédiaires (`etapes/`, `travail/`) sont supprimées. Si le calcul échoue, les étapes sont conservées (ou au moins `dernier_calcul.log`) pour le diagnostic.
