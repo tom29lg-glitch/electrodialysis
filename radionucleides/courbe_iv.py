@@ -17,6 +17,7 @@ pas d'electroconvection) : le domaine utile est la partie montante de la courbe.
 import argparse
 import csv
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -75,7 +76,11 @@ def main():
     a = ap.parse_args()
     if a.dossier:
         folder = a.dossier
-        rows = sorted(mesures(f) for f in (folder / 'etapes').glob('U_*.npz') if bool(np.load(f)['converged']))
+        csv_iv = folder / 'courbe_iv.csv'
+        if csv_iv.is_file():
+            rows = np.loadtxt(csv_iv, delimiter=',', skiprows=1, ndmin=2)
+        else:   # anciens calculs : les etapes n'etaient pas supprimees
+            rows = sorted(mesures(f) for f in (folder / 'etapes').glob('U_*.npz') if bool(np.load(f)['converged']))
         nxt, ny = [int(v) for v in folder.name.split('_')[2].split('x')]
         t0 = time.time()
         return finish(np.array(rows), folder, a, nxt, ny, t0)
@@ -90,6 +95,7 @@ def main():
                ED_D_CL=str(a.DCl), ED_C_INLET=str(a.c0), **geometrie(a),
                ED_NEWTON_STEPS='60', ED_NEWTON_TOL='4e-7')
     rows, V, step, prev, n, t0 = [], 0.0, 0.02, '', 0, time.time()
+    echec = False
     while V < a.vmax - 1e-12:
         trial = 0.006 if V == 0 else min(a.vmax, V + step)
         n += 1
@@ -108,9 +114,14 @@ def main():
             step /= 2
             print(f'  echec a {trial:.4f} V, pas reduit a {step:.4g}', flush=True)
             if step < 1e-3:
-                print('  arret : la montee en tension ne converge plus (voir etapes/dernier_calcul.log)', flush=True)
+                print('  arret : la montee en tension ne converge plus (voir dernier_calcul.log)', flush=True)
+                echec = True
                 break
     finish(np.array(rows), folder, a, nxt, ny, t0)
+    # les points de la courbe sont dans courbe_iv.csv : les solutions de chaque tension ne servent plus
+    if echec:
+        shutil.copy2(steps / 'dernier_calcul.log', folder / 'dernier_calcul.log')
+    shutil.rmtree(steps)
 
 
 def finish(rows, folder, a, nxt, ny, t0):

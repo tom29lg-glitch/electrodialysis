@@ -23,6 +23,7 @@ Exemples :
   python recirculation.py --rapide --mode tension --U 0.4 --VR 10 --Vc 1e-3 --c0 17.1
 """
 import argparse
+import atexit
 import csv
 import json
 import os
@@ -52,6 +53,17 @@ def run_solver(env, out, log, **kw):
     with log.open('w') as fh:
         subprocess.run([sys.executable, str(ROOT / 'solver.py')], cwd=ROOT, env=e, stdout=fh, stderr=subprocess.STDOUT)
     return out.exists() and bool(np.load(out)['converged'])
+
+
+def nettoyer_travail(work):
+    """Supprime le dossier travail/ (etats intermediaires) meme si le calcul a plante ou a ete interrompu.
+    Dans ce cas, seul le dernier journal du solveur est garde, a cote des resultats."""
+    if not work.exists():
+        return
+    log = work / 'dernier_calcul.log'
+    if log.is_file():
+        shutil.copy2(log, work.parent / 'dernier_calcul.log')
+    shutil.rmtree(work, ignore_errors=True)
 
 
 def cellule(env, work, Cd, Cc, prev, U_guess, i_target=None, U_fixed=None):
@@ -152,6 +164,7 @@ def main():
     folder = ROOT / 'resultats' / f'recirculation_{a.mode}_c{a.c0:g}_{nxt}x{ny}_{datetime.now():%Y-%m-%d_%Hh%Mm%Ss}'
     work = folder / 'travail'
     work.mkdir(parents=True)
+    atexit.register(nettoyer_travail, work)
     env = {k: v for k, v in os.environ.items() if not k.startswith('ED_')}
     env.update(ED_NX=nx, ED_NY=str(ny), ED_X_CEM=str(-a.cmem), ED_X_AEM=str(a.cmem_aem or a.cmem),
                ED_GRADING='10,2,10,2,10', ED_VELOCITY_PROFILE='comsol', ED_D_NA=str(a.DNa),

@@ -95,6 +95,8 @@ def main():
     print(f'  courant impose {target:.4g} A/m2 -> U = {float(np.load(out)["voltage"]):.4f} V', flush=True)
     final = folder / 'solution.npz'
     shutil.copy2(prev, final)
+    shutil.copy2(steps / 'courant_impose.log', folder / 'calcul.log')
+    shutil.rmtree(steps)   # etapes de la montee en tension : inutiles une fois la solution finale copiee
     Uf, If, c_cem, c_aem = mesures(final)
     d = np.load(final)
     reg = d['region'] - 1

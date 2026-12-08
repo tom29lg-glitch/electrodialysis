@@ -10,6 +10,7 @@ Resultats : resultats/validation_comsol_<maillage>_<date>/ (solutions + figures/
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -47,6 +48,7 @@ def run_case(cmem, nx, ny, folder):
         print(f'  cMem={cmem:4d} : {V:.3f} V', '(converge)' if ok else '(echec, pas reduit)', flush=True)
     final = folder / f'solution_cmem{cmem}.npz'
     final.write_bytes(Path(prev).read_bytes())
+    shutil.rmtree(steps)   # etapes de la montee en tension : inutiles une fois la solution finale copiee
     return final
 
 
