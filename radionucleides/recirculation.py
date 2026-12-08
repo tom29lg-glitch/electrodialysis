@@ -41,7 +41,7 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from courbe_iv import leveque, mesures, geometrie   # noqa: E402
-from tracer import solve_tracer, SPECIES        # noqa: E402
+from transport_traceur import solve_tracer, SPECIES        # noqa: E402
 
 F = 96485.33212
 M_EAU = 18.015e-3                                # kg/mol
@@ -51,7 +51,7 @@ RHO_EAU = 997.                                   # kg/m3
 def run_solver(env, out, log, **kw):
     e = dict(env, ED_OUTPUT_NPZ=str(out), **{k: str(v) for k, v in kw.items()})
     with log.open('w') as fh:
-        subprocess.run([sys.executable, str(ROOT / 'solver.py')], cwd=ROOT, env=e, stdout=fh, stderr=subprocess.STDOUT)
+        subprocess.run([sys.executable, str(ROOT / 'solveur_cellule_2d.py')], cwd=ROOT, env=e, stdout=fh, stderr=subprocess.STDOUT)
     return out.exists() and bool(np.load(out)['converged'])
 
 

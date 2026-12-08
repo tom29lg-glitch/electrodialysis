@@ -19,3 +19,6 @@ resultats/
 
 # Fichiers temporaires
 *.log
+
+# Exception : figures COMSOL numerisees, necessaires a validation_comsol.py
+!references/comsol_figures_numerisees.npz
