@@ -99,7 +99,7 @@ Para uma primeira simulação, recomenda-se manter os parâmetros que já estão
 No terminal do VS Code, dentro da pasta do projeto:
 
 ```bash
-python main.py
+python calcul_cellule.py
 ```
 
 **Etapa 3 — Aguardar o término do cálculo**
@@ -206,16 +206,16 @@ Uma malha mais refinada não garante automaticamente um resultado exato: é nece
 
 | Arquivo | Função |
 |---|---|
-| `main.py` | Inicia e organiza toda a simulação. |
+| `calcul_cellule.py` | Inicia e organiza toda a simulação. |
 | `config.json` | Contém os parâmetros que podem ser modificados. |
-| `solver.py` | Realiza os cálculos físicos e numéricos. |
-| `visualization.py` | Gera os gráficos. |
-| `validation.py` | Verifica determinados resultados numéricos. |
+| `solveur_cellule_2d.py` | Realiza os cálculos físicos e numéricos. |
+| `figures_solution.py` | Gera os gráficos. |
+| `controle_bilans.py` | Verifica determinados resultados numéricos. |
 | `export_csv.py` | Exporta os resultados para um arquivo CSV. |
-| `continuation.py` | Script antigo de continuação da tensão, mantido separadamente. |
+| `archives/continuation_v28_*.py` | Script antigo de continuação da tensão, movido para `archives/`. |
 | `requirements.txt` | Lista as bibliotecas Python necessárias. |
 
-**Para uma utilização normal, basta modificar `config.json` e executar `main.py`.** Não é necessário modificar os outros scripts.
+**Para uma utilização normal, basta modificar `config.json` e executar `calcul_cellule.py`.** Não é necessário modificar os outros scripts.
 
 ## 8. Como trabalhar em equipe utilizando o GitHub?
 

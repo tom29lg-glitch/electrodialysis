@@ -34,7 +34,7 @@ R = 8.31446261815324
 
 
 def geometrie(a):
-    """Variables d'environnement de geometrie pour solver.py (demi-canaux exterieurs, comme COMSOL)."""
+    """Variables d'environnement de geometrie pour solveur_cellule_2d.py (demi-canaux exterieurs, comme COMSOL)."""
     w = [a.wch / 2, a.wm, a.wch, a.wm, a.wch / 2]
     return dict(ED_WIDTHS=','.join(repr(x) for x in w), ED_HEIGHT=repr(a.L), ED_U_AVG=repr(a.vavg))
 
@@ -102,7 +102,7 @@ def main():
         out = steps / f'U_{trial:.4f}.npz'
         e = dict(env, ED_VOLTAGE=str(trial), ED_OUTPUT_NPZ=str(out), ED_INIT_NPZ=str(prev))
         with (steps / 'dernier_calcul.log').open('w') as log:
-            subprocess.run([sys.executable, str(ROOT / 'solver.py')], cwd=ROOT, env=e, stdout=log, stderr=subprocess.STDOUT)
+            subprocess.run([sys.executable, str(ROOT / 'solveur_cellule_2d.py')], cwd=ROOT, env=e, stdout=log, stderr=subprocess.STDOUT)
         ok = out.exists() and bool(np.load(out)['converged'])
         if ok:
             _, i_mean, c_cem, c_aem = mesures(out)

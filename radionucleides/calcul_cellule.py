@@ -27,7 +27,7 @@ def inspect(path):
         return False, None
 def run_solver(env, output, logfile):
     with logfile.open('w', encoding='utf-8') as log:
-        proc = subprocess.run([sys.executable, str(ROOT / 'solver.py')],
+        proc = subprocess.run([sys.executable, str(ROOT / 'solveur_cellule_2d.py')],
                               cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     if proc.returncode != 0 or not output.exists():
         return False
@@ -195,10 +195,10 @@ def main():
     shutil.copy2(previous, final)
     print(f'\nCible atteinte : {voltage:g} V. Solution : {final}', flush=True)
     if cfg.get('generate_plots', True):
-        subprocess.run([sys.executable, str(ROOT / 'visualization.py'),
+        subprocess.run([sys.executable, str(ROOT / 'figures_solution.py'),
                         '--input', str(final), '--output', str(folder / 'figures')], cwd=ROOT, check=True)
     if cfg.get('run_validation', True):
-        subprocess.run([sys.executable, str(ROOT / 'validation.py'), str(final)], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / 'controle_bilans.py'), str(final)], cwd=ROOT, check=True)
     if cfg.get('generate_csv', True):
         subprocess.run([sys.executable, str(ROOT / 'export_csv.py'),
                         str(final), str(folder / 'export.csv')], cwd=ROOT, check=True)

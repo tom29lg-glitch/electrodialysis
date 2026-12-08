@@ -4,11 +4,11 @@
 Hypothese (justifiee par Sugimoto 1978 et Xie et al. 2022) : le radionucleide est
 present a l'etat de traces (1e-5 a 1e-3 mol/m3 face a ~10-500 mol/m3 de sel), il ne
 modifie donc ni l'electroneutralite ni le potentiel. On resout UNE equation de
-Nernst-Planck pour le traceur dans le champ phi deja calcule par solver.py :
+Nernst-Planck pour le traceur dans le champ phi deja calcule par solveur_cellule_2d.py :
 
     div( -D_i grad c_i - z_i D_i c_i grad(phi/VT) + u c_i ) = 0
 
-avec la meme discretisation que solver.py (flux_face identique, traces aux interfaces,
+avec la meme discretisation que solveur_cellule_2d.py (flux_face identique, traces aux interfaces,
 periodicite en x, entree Danckwerts, sortie convective).
 
 Interfaces membrane/solution : Donnan generalise avec coefficient de partage K
@@ -39,7 +39,7 @@ SPECIES = {
 
 
 def flux_face(cL, cR, pL, pR, DL, DR, hL, hR, z):
-    """Identique a solver.py : moyenne logarithmique, potentiel electrochimique."""
+    """Identique a solveur_cellule_2d.py : moyenne logarithmique, potentiel electrochimique."""
     dc = np.log(cR / cL)
     ratio = np.where(dc == 0, 1., np.expm1(dc) / np.where(dc == 0, 1., dc))
     lm = cL * ratio  # = (cR-cL)/ln(cR/cL), sans perte de chiffres
@@ -249,7 +249,7 @@ def plot_tracer(res, fields, d, species, folder):
 
 def main():
     ap = argparse.ArgumentParser(description='Traceur radionucleide dans une solution NaCl convergee (V29)')
-    ap.add_argument('npz', type=Path, help='solution.npz issue de main.py')
+    ap.add_argument('npz', type=Path, help='solution.npz issue de calcul_cellule.py')
     ap.add_argument('--species', default='Cs+', help='Cle de SPECIES : ' + ', '.join(SPECIES))
     ap.add_argument('--z', type=int, help='Charge (remplace celle de --species)')
     ap.add_argument('--D', type=float, help='Diffusion en solution m2/s (remplace celle de --species)')
