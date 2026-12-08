@@ -45,8 +45,8 @@ Hypotheses et parametres :
 - geometrie de Xie : canal 0,95 mm, membranes 0,30 mm (tableau 1), L = 0,9 m, 10 paires, 108,5 cm2 ;
 - sel porteur NaCl + Na2SO4 (2000 mg/L) modelise en NaCl equivalent, 31,2 mol/m3 (meme nombre de transport, 0,39 / 0,40) ;
 - 15 H2O transportees par ion (valeur de Xie) ;
-- **rendement de courant 0,82** (`--rendement`) : part du courant de l'alimentation qui traverse les cellules
-  (courants de fuite de l'empilement, defauts des membranes), calee sur le flux moyen de Cs ;
+- **rendement de courant 0,82** (`--rendement`) : part du courant de l'alimentation utile au transport du sel
+  (pertes non representees : retrodiffusion, transport d'eau, fuites), calee sur le flux moyen de Cs ;
 - **vitesse effective = 2,23 x rendement^3 x v** (calcul automatique) : represente l'espaceur et redonne le courant
   limite mesure (0,78 A), vu par les cellules.
 
@@ -68,8 +68,14 @@ CEM ~ 6200 mol/m3, AEM ~ 9000 mol/m3 (fourchette 0,2-0,4 g/g : 4600-9300 et 6800
 
 ## Vérification des hypothèses dans la littérature (25/11/2026)
 
-- Rendement de courant 0,82 : dans la fourchette publiée, environ 70 % pour un grand empilement industriel
-  et 80 à 90 % pour des empilements recirculés (brevets US 12268993 et 4750983).
+- Rendement de courant 0,82 (vérifié le 08/12/2026) : paramètre calé sur le flux moyen de Cs, pas mesuré.
+  Xie et al. (2022) définissent η (éq. 2, p. 1616) et k = 0,95 (p. 1621) sans donner η ; leurs durées prédites
+  d'élimination à 98 % (p. 1624) correspondent, avec 31,2 mol/m3 et Vd = 0,5 L / VR, à k·η ≈ 0,79 à 0,88.
+  Sur un petit empilement de laboratoire (5 paires, 7,84 cm2, NaCl 1 à 35 g/L), Hyder et al. (Membranes 2021,
+  11, 217) mesurent plus de 80 % pour la plupart des membranes. Les brevets ne s'appliquent pas directement :
+  US 12268993 donne environ 70 % (exemple 1, 250 paires, diluat NaCl 20 g/L) et environ 44 % (exemple 2,
+  diluat 2 mS/cm, perte due à la rétrodiffusion) ; US 4750983 donne 80 à 90 % (glycol et eau de mer
+  30 à 40 g/L, recirculé jusqu'à moins de 300 ppm).
 - Taux d'eau des membranes : Neosepta CMX, capacité 1,62 meq/g, gonflement 18 %, charge fixe 8,8 mol/L d'eau ;
   Fujifilm type 10 : 1,67 meq/g, 21 %, 7,95 mol/L (Membranes 2019, 9, 145, tableau 3). Avec 1,85 meq/g (Xie),
   on obtiendrait 7400 à 10 300 mol/m3 : 6200 est une borne basse. Les résultats changent peu entre 4600 et 9300.
