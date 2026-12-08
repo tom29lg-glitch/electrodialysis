@@ -174,6 +174,14 @@ def main():
     final = folder / 'solution.npz'
     import shutil
     shutil.copy2(previous, final)
+    # Calcul reussi : on garde le journal du calcul final et on supprime les etapes
+    # intermediaires. En cas d'echec (avant ce point), elles restent pour le diagnostic.
+    final_log = folder / (previous.stem + '.log')
+    if final_log.is_file():
+        shutil.copy2(final_log, folder / 'calcul.log')
+    shutil.rmtree(steps)
+    for log in folder.glob('etape_*.log'):
+        log.unlink()
     print(f'\nCible atteinte : {voltage:g} V. Solution : {final}', flush=True)
     if cfg.get('generate_plots', True):
         subprocess.run([sys.executable, str(ROOT / 'visualization.py'),

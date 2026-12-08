@@ -16,6 +16,8 @@ cd reference_comsol && python validation_comsol.py --rapide
 cd radionucleides && python main.py
 ```
 
+Un calcul réussi ne garde que la solution finale, les figures, les CSV, le résumé et le journal du calcul final : les étapes intermédiaires (`etapes/`, `travail/`) sont supprimées. Si le calcul échoue, les étapes sont conservées (ou au moins `dernier_calcul.log`) pour le diagnostic.
+
 Le guide pas à pas d'installation et d'utilisation est dans `README-2.md`. Les scripts y sont décrits à la racine : depuis la réorganisation, ils se trouvent dans l'un des deux dossiers ci-dessus.
 
 Installation : `python -m pip install -r requirements.txt` (NumPy, SciPy, Matplotlib).
