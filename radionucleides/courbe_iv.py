@@ -35,7 +35,8 @@ R = 8.31446261815324
 
 def geometrie(a):
     """Variables d'environnement de geometrie pour solveur_cellule_2d.py (demi-canaux exterieurs, comme COMSOL)."""
-    w = [a.wch / 2, a.wm, a.wch, a.wm, a.wch / 2]
+    wm_aem = getattr(a, 'wm_aem', None) or a.wm
+    w = [a.wch / 2, a.wm, a.wch, wm_aem, a.wch / 2]
     return dict(ED_WIDTHS=','.join(repr(x) for x in w), ED_HEIGHT=repr(a.L), ED_U_AVG=repr(a.vavg))
 
 

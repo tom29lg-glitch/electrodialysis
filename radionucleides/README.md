@@ -81,3 +81,25 @@ CEM ~ 6200 mol/m3, AEM ~ 9000 mol/m3 (fourchette 0,2-0,4 g/g : 4600-9300 et 6800
   on obtiendrait 7400 à 10 300 mol/m3 : 6200 est une borne basse. Les résultats changent peu entre 4600 et 9300.
 - Partage K pour Sr2+ : K = 3 ou 10 dans la CEM ne change rien (33,4 % retiré au courant limite dans les trois cas) :
   le transport est limité côté solution, pas par la membrane.
+
+## Validation avec paramètres figés (10/12/2026)
+
+Paramètres fixés hors mesures de Cs : membranes CEM 0,30 mm / AEM 0,25 mm (`--wm-aem`), cMem 8000 / 9000 mol/m3,
+courant limite mesuré par Xie (0,78 A). Seul le rendement est calé.
+
+    for r in 0.76 0.78 0.80 0.82; do
+      python validation_xie.py --tag fige_r$r --rendement $r --cmem 8000 --cmem-aem 9000 --wm 0.30e-3 --wm-aem 0.25e-3 --rapide
+    done
+    python calage_xie.py --prefixe fige_r      # calage sur une serie (A, B ou C), prediction des deux autres
+
+Résultat : rendement calé 0,77 à 0,79 selon la série de calage ; essais de test à 4-5 % près en moyenne (C3 : -10 à -14 %).
+Rendement 0,80 pris a priori (k·η tiré des durées de Xie) : 3,1 % d'écart moyen sans calage. Maillage 180 x 60 : < 0,2 % d'écart sur A2.
+
+Sugimoto 1978 (`validation_sugimoto.py`, données `../references/sugimoto1978_tableaux.json`) : débit et courant inconnus,
+modèle à 0,6 i_lim(t), vitesse effective calée sur le dessalement de l'essai Cs 407 ppm (0,145 m/s).
+
+    python validation_sugimoto.py --tag cal_f06 --frac 0.6 --vitesse 0.145 --rapide
+
+Dessalement prédit dans la dispersion des 12 essais NaCl ; Cs éliminé 1,33 fois plus vite que le sel dans le modèle contre 1,5 à 2,9
+mesuré ; l'ordre Cs > Sr > K de Sugimoto n'est pas reproduit. Le solveur décroche vers 95 % de dessalement
+(concentrat ~80-100 fois plus concentré que le diluat).

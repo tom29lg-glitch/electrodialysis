@@ -47,6 +47,7 @@ def simuler(g, x, folder, a):
             '--vavg', str(x['v_m_s'] / 2 * a.facteur_vitesse), '--rendement', str(a.rendement), '--au-dela', a.au_dela, '--plafond', str(a.plafond), '--hydratation', str(a.hydratation),
             '--pas', str(a.pas), '--dtmax', '2']
     args += (['--cmem-aem', str(a.cmem_aem)] if a.cmem_aem else [])
+    args += (['--wm-aem', str(a.wm_aem)] if a.wm_aem else [])
     args += ['--cmem', str(a.cmem), '--Kcem', str(a.Kcem), '--DCl', str(a.DCl)]
     if a.rapide:
         args.append('--rapide')
@@ -141,6 +142,7 @@ def main():
     ap.add_argument('--hydratation', type=float, default=15.)
     ap.add_argument('--pas', type=float, default=0.05)
     ap.add_argument('--wm', type=float, default=0.3e-3, help='epaisseur des membranes (m) ; Xie, tableau 1 : 0,25-0,35 (CEM), 0,20-0,30 (AEM)')
+    ap.add_argument('--wm-aem', type=float, default=None, help='epaisseur de l AEM (m) si differente de --wm')
     ap.add_argument('--au-dela', choices=('arret', 'plafond'), default='arret')
     ap.add_argument('--plafond', type=float, default=0.85)
     ap.add_argument('--cmem', type=float, default=1000.)

@@ -1,0 +1,290 @@
+{
+ "_description": "Sugimoto, J. Nucl. Sci. Technol. 15(10), 1978, p. 753-759. Taux d'elimination dans le diluat (%) a 1, 2, ..., 6 h : eta_A = radionucleide, eta_B = sel inactif. Recopie a la main des tableaux 1 et 2(a) (lecture de l'image de la page) ; null = case vide. Cellule (fig. 2, p. 754) : 9 compartiments de dilution, 10 de concentration, 11 CMV-10 + 11 AMT-10, 209 cm2 par membrane, ecart entre membranes 2 mm, section 2,4 cm2, 15 a 16 V sur l'empilement. Diluat 10 L, concentrat 1 L, meme composition initiale (p. 755). Debit et courant non donnes.",
+ "temps_h": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "essais": {
+  "Na24_968": {
+   "espece": "Na+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.19,
+   "B0_ppm": 968,
+   "eta_A": [
+    76.3,
+    95.4,
+    98.8,
+    99.4,
+    99.5,
+    99.5
+   ],
+   "eta_B": [
+    75.2,
+    95.2,
+    98.8,
+    99.2,
+    99.4,
+    99.4
+   ],
+   "source": "tableau 1, p. 755"
+  },
+  "Na24_942": {
+   "espece": "Na+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.019,
+   "B0_ppm": 942,
+   "eta_A": [
+    57.9,
+    86.8,
+    95.4,
+    98.0,
+    98.8,
+    99.2
+   ],
+   "eta_B": [
+    62.2,
+    85.1,
+    94.5,
+    97.8,
+    98.5,
+    98.7
+   ],
+   "source": "tableau 1, p. 755"
+  },
+  "Na24_1020": {
+   "espece": "Na+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.0013,
+   "B0_ppm": 1020,
+   "eta_A": [
+    68.5,
+    90.8,
+    97.7,
+    99.2,
+    99.5,
+    99.5
+   ],
+   "eta_B": [
+    69.0,
+    91.5,
+    98.0,
+    99.0,
+    99.4,
+    99.4
+   ],
+   "source": "tableau 1, p. 755"
+  },
+  "Na24_930": {
+   "espece": "Na+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.00016,
+   "B0_ppm": 930,
+   "eta_A": [
+    71.9,
+    90.0,
+    96.1,
+    98.3,
+    99.3,
+    99.0
+   ],
+   "eta_B": [
+    68.3,
+    87.7,
+    94.9,
+    97.3,
+    98.2,
+    98.5
+   ],
+   "source": "tableau 1, p. 755"
+  },
+  "K42_1000": {
+   "espece": "K+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.24,
+   "B0_ppm": 1000,
+   "eta_A": [
+    84.2,
+    98.5,
+    99.5,
+    99.6,
+    99.7,
+    99.7
+   ],
+   "eta_B": [
+    81.2,
+    96.5,
+    99.1,
+    99.3,
+    99.4,
+    99.5
+   ],
+   "source": "tableau 1, p. 755"
+  },
+  "Cs_113": {
+   "espece": "Cs+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.001,
+   "B0_ppm": 113,
+   "eta_A": [
+    81.0,
+    96.4,
+    98.1,
+    99.5,
+    null,
+    null
+   ],
+   "eta_B": [
+    66.2,
+    88.5,
+    94.2,
+    98.2,
+    null,
+    null
+   ],
+   "source": "tableau 2(a), p. 756"
+  },
+  "Cs_181": {
+   "espece": "Cs+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.001,
+   "B0_ppm": 181,
+   "eta_A": [
+    89.0,
+    96.4,
+    98.9,
+    99.9,
+    99.5,
+    99.5
+   ],
+   "eta_B": [
+    59.7,
+    85.2,
+    94.3,
+    95.8,
+    97.2,
+    97.3
+   ],
+   "source": "tableau 2(a), p. 756"
+  },
+  "Cs_407": {
+   "espece": "Cs+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.001,
+   "B0_ppm": 407,
+   "eta_A": [
+    82.0,
+    94.7,
+    98.9,
+    99.3,
+    99.4,
+    99.4
+   ],
+   "eta_B": [
+    66.8,
+    86.2,
+    95.1,
+    97.2,
+    97.9,
+    98.0
+   ],
+   "source": "tableau 2(a), p. 756"
+  },
+  "Cs_636": {
+   "espece": "Cs+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.001,
+   "B0_ppm": 636,
+   "eta_A": [
+    71.0,
+    90.2,
+    97.6,
+    97.7,
+    98.6,
+    99.0
+   ],
+   "eta_B": [
+    57.2,
+    84.0,
+    94.0,
+    96.8,
+    97.6,
+    97.8
+   ],
+   "source": "tableau 2(a), p. 756"
+  },
+  "Cs_547": {
+   "espece": "Cs+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.00014,
+   "B0_ppm": 547,
+   "eta_A": [
+    97.9,
+    98.2,
+    99.4,
+    99.9,
+    null,
+    null
+   ],
+   "eta_B": [
+    74.0,
+    90.7,
+    96.0,
+    97.1,
+    null,
+    null
+   ],
+   "source": "tableau 2(a), p. 756"
+  },
+  "Sr_484": {
+   "espece": "Sr2+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.0011,
+   "B0_ppm": 484,
+   "eta_A": [
+    76.4,
+    87.3,
+    93.9,
+    96.5,
+    97.5,
+    97.6
+   ],
+   "eta_B": [
+    69.8,
+    81.4,
+    87.4,
+    92.1,
+    92.8,
+    95.7
+   ],
+   "source": "tableau 2(a), p. 756"
+  },
+  "Sr_1020": {
+   "espece": "Sr2+",
+   "sel": "NaCl",
+   "A0_uCi_mL": 0.0011,
+   "B0_ppm": 1020,
+   "eta_A": [
+    63.6,
+    84.5,
+    93.8,
+    97.3,
+    98.2,
+    98.7
+   ],
+   "eta_B": [
+    45.1,
+    68.6,
+    83.3,
+    91.3,
+    99.3,
+    99.4
+   ],
+   "source": "tableau 2(a), p. 756"
+  }
+ },
+ "_non_repris": "Essais avec Na2SO4, Ca(NO3)2, 106Ru et produits de fission (tableaux 2(a) a 2(c)) : sel porteur autre que NaCl, non modelises ici."
+}
