@@ -103,3 +103,22 @@ modèle à 0,6 i_lim(t), vitesse effective calée sur le dessalement de l'essai 
 Dessalement prédit dans la dispersion des 12 essais NaCl ; Cs éliminé 1,33 fois plus vite que le sel dans le modèle contre 1,5 à 2,9
 mesuré ; l'ordre Cs > Sr > K de Sugimoto n'est pas reproduit. Le solveur décroche vers 95 % de dessalement
 (concentrat ~80-100 fois plus concentré que le diluat).
+
+## Étude paramétrique du Cs (11/12/2026)
+
+`optimisation.py` est passé aux paramètres figés de la validation (rendement 0,79, cMem 8000 / 9000, membranes 0,30 / 0,25 mm).
+Nouveaux paramètres balayables : tension par cellule (`U`, mode tension), sel initial (`c0`), épaisseur de membrane (`wm`),
+Cs initial (`cr0`, contrôle de linéarité) ; cartes à deux paramètres avec front de Pareto temps / énergie (`--grille`) ;
+calculs en parallèle (`--jobs`, `recirculation.py --dossier`) ; maillage fin (`--fin`).
+
+    python optimisation.py --jobs 4 --balayage frac --valeurs 0.3,0.4,0.5,0.6,0.7,0.8,0.9 --modes frac,courant
+    python optimisation.py --jobs 4 --balayage U --valeurs 0.15,0.2,0.3,0.4,0.5,0.6 --modes tension
+    python optimisation.py --jobs 4 --balayage VR --valeurs 5,10,15,20,30,40      # idem v, c0, cmem, wm, wch, cr0
+    python optimisation.py --jobs 4 --grille frac=0.4,0.5,0.6,0.7,0.8,0.9 v=0.10,0.14,0.19,0.23,0.30
+
+Cas de référence (essai A2 de Xie, 0,6 i_lim(t), VR 10) : 90 % du Cs retiré en 2,0 h pour 0,24 kWh/m3 (empilement seul),
+palier à 97,9 % (rétrodiffusion). Courant et vitesse règlent le compromis temps / énergie ; VR est le paramètre le plus fort
+(temps proportionnel au volume, palier plus bas) ; la concentration du sel ne change pas la durée, seulement l'énergie ;
+la charge et l'épaisseur des membranes ne changent que le palier. Variabilité : maillage 180 x 60 +0,5 %, pas de temps /2 +2,5 %,
+rendement 0,77-0,82 ±4 %, Cs initial x10 sans effet. Domaine : frac <= 0,8, U <= 0,4 V par cellule (au-delà, courant limite
+du modèle 2D). Résultats sur le Cs prudents (le modèle sous-estime son avance sur le sel, cf. Sugimoto). Pompage non compté.
