@@ -152,6 +152,7 @@ def main():
     ap.add_argument('--vavg', type=float, default=0.005, help='parametre v_avg COMSOL : vitesse moyenne reelle = 2 x v_avg')
     ap.add_argument('--wch', type=float, default=1e-3, help='epaisseur des canaux (m) ; Xie : 0,95e-3 (espaceur)')
     ap.add_argument('--wm', type=float, default=0.25e-3, help='epaisseur des membranes (m) ; Xie : 0,10e-3')
+    ap.add_argument('--wm-aem', type=float, default=None, help='epaisseur de l AEM (m) si differente de --wm')
     ap.add_argument('--L', type=float, default=0.01, help='longueur d ecoulement (m) ; Xie : ~0,90 (108,5 cm2 / 1,2 cm)')
     ap.add_argument('--ilim0', type=float, help='courant limite au debut (A/m2), par ex. mesure (Xie : 0,78 A / 108,5 cm2 = 71,9) ;'
                     ' defaut : Leveque. Ensuite i_lim(C_d) = ilim0 x C_d / C0')
