@@ -157,14 +157,17 @@ def main():
     ap.add_argument('--ilim0', type=float, help='courant limite au debut (A/m2), par ex. mesure (Xie : 0,78 A / 108,5 cm2 = 71,9) ;'
                     ' defaut : Leveque. Ensuite i_lim(C_d) = ilim0 x C_d / C0')
     ap.add_argument('--rapide', action='store_true')
+    ap.add_argument('--dossier', default=None,
+                    help='dossier de resultats impose (permet de lancer plusieurs calculs en parallele) ; defaut : nom horodate')
     a = ap.parse_args()
 
     z, Dr = SPECIES[a.species]
     nx, ny = ('9,6,15,6,9', 18) if a.rapide else ('20,20,100,20,20', 60)
     nxt = sum(map(int, nx.split(',')))
-    folder = ROOT / 'resultats' / f'recirculation_{a.mode}_c{a.c0:g}_{nxt}x{ny}_{datetime.now():%Y-%m-%d_%Hh%Mm%Ss}'
+    folder = (Path(a.dossier).resolve() if a.dossier else
+              ROOT / 'resultats' / f'recirculation_{a.mode}_c{a.c0:g}_{nxt}x{ny}_{datetime.now():%Y-%m-%d_%Hh%Mm%Ss}')
     work = folder / 'travail'
-    work.mkdir(parents=True)
+    work.mkdir(parents=True, exist_ok=bool(a.dossier))
     atexit.register(nettoyer_travail, work)
     env = {k: v for k, v in os.environ.items() if not k.startswith('ED_')}
     env.update(ED_NX=nx, ED_NY=str(ny), ED_X_CEM=str(-a.cmem), ED_X_AEM=str(a.cmem_aem or a.cmem),
