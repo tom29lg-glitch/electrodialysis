@@ -104,6 +104,25 @@ Dessalement prédit dans la dispersion des 12 essais NaCl ; Cs éliminé 1,33 fo
 mesuré ; l'ordre Cs > Sr > K de Sugimoto n'est pas reproduit. Le solveur décroche vers 95 % de dessalement
 (concentrat ~80-100 fois plus concentré que le diluat).
 
+## Espaceur représenté par une couche de diffusion imposée (12/12/2026)
+
+Option `--espaceur film` de `validation_xie.py` (et `--film-delta` de `recirculation.py`, `ED_FILM_DELTA` du solveur).
+Le long de chaque membrane, un film immobile d'épaisseur delta ; au coeur du canal, écoulement uniforme et brassage
+transverse `--film-dt` (1e-5 m2/s, même valeur pour tous les ions, donc sans courant ; repris dans `transport_traceur.py`).
+Le débit est le vrai (vitesse de Xie sans facteur). delta est tiré du courant limite mesuré (0,78 A x rendement) par la
+formule de Nernst, multipliée par 0,934 pour que le modèle 2D lui-même atteigne ce courant à 0,19 m/s (la formule ignore
+l'appauvrissement le long du canal). delta = 127 à 154 µm selon le rendement (141 µm à 0,74).
+
+    for r in 0.68 0.70 0.72 0.74 0.76 0.78 0.80 0.82; do
+      python validation_xie.py --tag film_r$r --espaceur film --rendement $r --cmem 8000 --cmem-aem 9000 --wm 0.30e-3 --wm-aem 0.25e-3 --rapide
+    done
+    python calage_xie.py --prefixe film_r
+
+Résultat : rendement calé 0,73 (9 essais ; 0,70 à 0,78 selon la série), écart moyen 2,9 %. Aux mêmes instants, les courbes
+C(t) sont celles de l'ancien modèle à 0,79 à 0,5 point près : le changement déplace surtout le rendement calé, car le film
+favorise davantage le Cs (rapport Cs/sel 1,50 contre 1,40). C3 reste sous-estimé de 6 à 7 points de Cs retiré.
+Note complète : notes/espaceur-film-xie/ (dossier partagé du projet).
+
 ## Étude paramétrique du Cs (11/12/2026)
 
 `optimisation.py` est passé aux paramètres figés de la validation (rendement 0,79, cMem 8000 / 9000, membranes 0,30 / 0,25 mm).

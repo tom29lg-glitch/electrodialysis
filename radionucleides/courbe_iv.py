@@ -51,6 +51,19 @@ def leveque(c0, DNa, DCl, L=0.01, h=1e-3, V0=0.01):
     return out, delta_L, D
 
 
+def ilim_film(c0, DNa, DCl, delta, membrane='CEM'):
+    """Courant limite du modele de film (Nernst) : i_lim = F D c0 / (delta (1 - t)), t nombre de transport
+    du contre-ion de la membrane en solution. Ignore l'appauvrissement le long du canal."""
+    D = 2 * DNa * DCl / (DNa + DCl)
+    t = DNa / (DNa + DCl) if membrane == 'CEM' else DCl / (DNa + DCl)
+    return F * D * c0 / (delta * (1 - t))
+
+
+def delta_film(ilim, c0, DNa, DCl):
+    """Epaisseur de film qui donne le courant limite ilim (A/m2) cote CEM : inverse de ilim_film."""
+    return ilim_film(c0, DNa, DCl, 1.0) / ilim
+
+
 def mesures(path):
     """Courant moyen et concentrations minimales en surface (cote diluat) d'une solution."""
     d = np.load(path)

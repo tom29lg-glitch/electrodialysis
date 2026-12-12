@@ -17,6 +17,7 @@ Hypotheses (a discuter dans le rapport) :
   - transport d'eau : 15 molecules d'eau par ion (valeur de Xie) ;
   - --facteur-vitesse : vitesse effective qui represente le brassage de l'espaceur. 2,23 redonne le courant
     limite mesure par Xie (0,78 A), car i_lim ~ v^(1/3) (Leveque) et le canal vide donne 55 A/m2 au lieu de 71,9.
+  - --espaceur film : autre representation, vraie vitesse et couche de diffusion imposee (voir README, 12/12/2026) ;
   - le modele s'arrete au courant limite (pas de dissociation de l'eau) ; Xie poursuit jusqu'a 25 V.
 """
 import argparse
@@ -29,10 +30,14 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from courbe_iv import delta_film, ilim_film   # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT.parent / 'references' / 'xie2022_cs_numerise.json'
 A_MEMBRANE = 108.5e-4
+I_LIM_MESURE = 0.78                  # A, Xie 2022 (courbes courant-tension, identique aux trois vitesses)
+D_NA = 1.334e-9                      # valeur par defaut de recirculation.py
 V_CONC = 0.5e-3
 TITRES = {'A1': 'I = 0,5 I_lim', 'A2': 'I = 0,6 I_lim', 'A3': 'I = 0,7 I_lim',
           'B1': 'v = 0,14 m/s', 'B2': 'v = 0,19 m/s', 'B3': 'v = 0,23 m/s',
@@ -44,13 +49,22 @@ def simuler(g, x, folder, a):
             '--N', '10', '--A', str(A_MEMBRANE), '--Vc', str(V_CONC), '--VR', str(x['VR']),
             '--c0', str(a.c0), '--cr0', str(x['C0_mol_L'] * 1e3), '--tmax', str(x['duree_s'] / 3600),
             '--objectif', '1.01', '--saturation', '0', '--wch', '0.95e-3', '--wm', str(a.wm), '--L', '0.9',
-            '--vavg', str(x['v_m_s'] / 2 * a.facteur_vitesse), '--rendement', str(a.rendement), '--au-dela', a.au_dela, '--plafond', str(a.plafond), '--hydratation', str(a.hydratation),
+            '--vavg', str(x['v_m_s'] / 2 * (1.0 if a.espaceur == 'film' else a.facteur_vitesse)), '--rendement', str(a.rendement), '--au-dela', a.au_dela, '--plafond', str(a.plafond), '--hydratation', str(a.hydratation),
             '--pas', str(a.pas), '--dtmax', '2']
     args += (['--cmem-aem', str(a.cmem_aem)] if a.cmem_aem else [])
     args += (['--wm-aem', str(a.wm_aem)] if a.wm_aem else [])
     args += ['--cmem', str(a.cmem), '--Kcem', str(a.Kcem), '--DCl', str(a.DCl)]
+    if a.espaceur == 'film':
+        args += ['--film-delta', str(a.delta), '--film-dt', str(a.film_dt)]
+        if a.film_nf:
+            args += ['--film-nf', a.film_nf]
     if a.rapide:
         args.append('--rapide')
+    tmp = folder / f'_calcul_{g}'                    # dossier propre a la serie : plusieurs series peuvent tourner en parallele
+    args += ['--dossier', str(tmp)]
+    if tmp.exists():
+        import shutil
+        shutil.rmtree(tmp)
     p = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
     line = [l for l in p.stdout.splitlines() if l.startswith('Resultats : ')]
     if not line:
@@ -138,6 +152,18 @@ def main():
                     help='fraction du courant qui traverse les cellules ; le courant limite mesure (0,78 A) est alors rendement x 0,78 A dans les cellules')
     ap.add_argument('--facteur-vitesse', type=float, default=None,
                     help='par defaut 2,23 x rendement^3 : redonne le courant limite mesure, vu par les cellules')
+    ap.add_argument('--espaceur', choices=('vitesse', 'film'), default='vitesse',
+                    help='representation de l espaceur : vitesse (facteur sur la vitesse, profil parabolique) ou film '
+                         '(vraie vitesse, couche de diffusion imposee qui redonne le courant limite mesure)')
+    ap.add_argument('--delta', type=float, default=None,
+                    help='mode film : epaisseur de la couche de diffusion (m) ; defaut : celle qui donne rendement x 0,78 A '
+                         '(courant limite mesure par Xie vu par les cellules), formule de Nernst a C0 x --correction-delta')
+    ap.add_argument('--correction-delta', type=float, default=0.934,
+                    help='mode film : facteur sur le delta de la formule de Nernst. 0,934 fait que le modele 2D lui-meme '
+                         '(sel en surface de la CEM < 1 %% de C0, a 0,19 m/s et C0 = 31,2 mol/m3) atteint le courant limite mesure : '
+                         'la formule ignore l appauvrissement le long du canal (environ 7 %%). 1 = formule seule')
+    ap.add_argument('--film-dt', type=float, default=1e-5, help='mode film : brassage transverse du coeur (m2/s)')
+    ap.add_argument('--film-nf', default=None, help='mode film : mailles par film (5 valeurs)')
     ap.add_argument('--c0', type=float, default=31.2)
     ap.add_argument('--hydratation', type=float, default=15.)
     ap.add_argument('--pas', type=float, default=0.05)
@@ -154,6 +180,12 @@ def main():
     a = ap.parse_args()
     if a.facteur_vitesse is None:
         a.facteur_vitesse = 2.23 * a.rendement ** 3
+    if a.espaceur == 'film':
+        a.facteur_vitesse = 1.0
+        if a.delta is None:
+            a.delta = a.correction_delta * delta_film(a.rendement * I_LIM_MESURE / A_MEMBRANE, a.c0, D_NA, a.DCl)
+        print(f'Modele de film : delta = {a.delta*1e6:.1f} um (i_lim cellules = {ilim_film(a.c0, D_NA, a.DCl, a.delta):.1f} A/m2), '
+              f'vraie vitesse, brassage du coeur {a.film_dt:g} m2/s', flush=True)
     data = json.loads(DATA.read_text())
     folder = ROOT / 'resultats' / f'validation_xie_{a.tag}'
     folder.mkdir(parents=True, exist_ok=True)

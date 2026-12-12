@@ -60,6 +60,9 @@ def solve_tracer(npz, z, D_bulk, c_in, K_cem=1.0, K_aem=1.0, tol=1e-6, max_steps
     VT = R * float(d['temperature']) / F
     U = float(d['voltage'])
     v = d['velocity_x']
+    # brassage transverse du modele de film (meme conductance que pour le sel), nul sinon
+    eG = d['eddy_G'] if 'eddy_G' in d.files else np.zeros(nr - 1)
+    eGp = float(d['eddy_G_per']) if 'eddy_G_per' in d.files else 0.
     p = d['phi'] / VT
     pL = d['trace_phi_left'] / VT
     pR = d['trace_phi_right'] / VT
@@ -92,6 +95,7 @@ def solve_tracer(npz, z, D_bulk, c_in, K_cem=1.0, K_aem=1.0, tol=1e-6, max_steps
         c, aL, aR = unpack(q)
         div = np.zeros((ny, nr))
         f = flux_face(c[:, :-1], c[:, 1:], p[:, :-1], p[:, 1:], Dc[:-1], Dc[1:], dx[:-1] / 2, dx[1:] / 2, z)
+        f = f - eG[None, :] * (c[:, 1:] - c[:, :-1])
         fr = f.copy()
         fL = flux_face(c[:, ifc], aL, p[:, ifc], pL, Dc[ifc], Dc[ifc], dx[ifc] / 4, dx[ifc] / 4, z)
         fR = flux_face(aR, c[:, ifc + 1], pR, p[:, ifc + 1], Dc[ifc + 1], Dc[ifc + 1], dx[ifc + 1] / 4, dx[ifc + 1] / 4, z)
@@ -100,6 +104,7 @@ def solve_tracer(npz, z, D_bulk, c_in, K_cem=1.0, K_aem=1.0, tol=1e-6, max_steps
         div[:, :-1] += f / dx[:-1]
         div[:, 1:] -= fr / dx[1:]
         fper = flux_face(c[:, -1], c[:, 0], p[:, -1], p[:, 0] + U / VT, Dc[-1], Dc[0], dx[-1] / 2, dx[0] / 2, z)
+        fper = fper - eGp * (c[:, 0] - c[:, -1])
         div[:, -1] += fper / dx[-1]
         div[:, 0] -= fper / dx[0]
         fy = flux_face(c[:-1, :], c[1:, :], p[:-1, :], p[1:, :], Dc[None, :], Dc[None, :], dy / 2, dy / 2, z) + v[None, :] * c[:-1, :]
