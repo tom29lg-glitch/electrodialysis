@@ -85,7 +85,51 @@ def cell_sizes(w,n,ratio,side):
         if side=='right': sizes=sizes[::-1]
     return w*sizes/sizes.sum()
 sides=('right','sym','sym','sym','left')
-dx=np.concatenate([cell_sizes(widths[r],nxreg[r],grading[r],sides[r]) for r in range(5)])
+# Modele de film (option) : la couche de diffusion d'epaisseur ED_FILM_DELTA est imposee le long de chaque
+# membrane. Dans le film la solution est immobile et le transport est moleculaire ; au coeur du canal
+# l'ecoulement est uniforme (piston) et un brassage transverse ED_FILM_DT (m2/s, meme valeur pour tous
+# les ions, donc sans courant) represente le melange par l'espaceur. Le debit est celui du profil de
+# reference (moyenne reelle 2 x v_avg) : on garde la vraie vitesse et on impose directement delta.
+film_delta=float(os.getenv("ED_FILM_DELTA","0"))
+film_dt=float(os.getenv("ED_FILM_DT","1e-5"))
+film=film_delta>0
+# nombre de mailles dans chaque film ; le reste des mailles du canal va au coeur
+film_nf=np.fromstring(os.getenv("ED_FILM_NF",""),sep=",",dtype=int) if os.getenv("ED_FILM_NF","").strip() else None
+def channel_film_sizes(r):
+    """Mailles d'un canal avec films : (tailles, masque coeur, epaisseur de film maillee).
+    Le film est fin cote membrane, le coeur est fin cote film. Comme le coeur est bien melange
+    jusqu'au centre de sa premiere maille, l'epaisseur effective vaut film maille + dx_coeur/2 :
+    on retire cette demi-maille pour que l'epaisseur effective soit exactement ED_FILM_DELTA."""
+    w,n,g=widths[r],nxreg[r],grading[r]
+    walls=2 if r==2 else 1
+    nf=int(film_nf[r]) if film_nf is not None else max(2,(n*2)//(3*walls) if walls==2 else (n*5)//9)
+    nc=n-walls*nf
+    if nc<1: raise ValueError('ED_FILM_NF trop grand pour le maillage du canal')
+    dm=film_delta
+    for _ in range(50):
+        wc=w-walls*dm
+        if wc<=0: raise ValueError('ED_FILM_DELTA trop grand devant le canal')
+        if r==0:   core=cell_sizes(wc,nc,g,'right'); c1=core[-1]
+        elif r==4: core=cell_sizes(wc,nc,g,'left');  c1=core[0]
+        else:      core=cell_sizes(wc,nc,g,'sym');   c1=core[0]
+        dm_new=film_delta-c1/2
+        if dm_new<=0: raise ValueError('maille de coeur trop grosse devant ED_FILM_DELTA')
+        if abs(dm_new-dm)<1e-15: break
+        dm=dm_new
+    fL=cell_sizes(dm,nf,g,'left'); fR=cell_sizes(dm,nf,g,'right')
+    if r==0:   parts=[(core,True),(fR,False)]
+    elif r==4: parts=[(fL,False),(core,True)]
+    else:      parts=[(fL,False),(core,True),(fR,False)]
+    return (np.concatenate([p for p,_ in parts]),np.concatenate([np.full(len(p),c) for p,c in parts]),dm)
+core_mask=[]; dx_parts=[]; film_mesh=np.nan
+for r in range(5):
+    if film and r in (0,2,4):
+        sz,cm,film_mesh=channel_film_sizes(r)
+    else:
+        sz=cell_sizes(widths[r],nxreg[r],grading[r],sides[r]); cm=np.zeros(nxreg[r],bool)
+    dx_parts.append(sz); core_mask.append(cm)
+dx=np.concatenate(dx_parts)
+core=np.concatenate(core_mask)
 x=np.cumsum(dx)-dx/2
 dy=H/ny
 X=Xreg[reg]
@@ -110,9 +154,17 @@ for rr in (0,2,4):
     primitive=lambda t,xc=xc,hw=hw,amp=amp: amp*((t-xc)-(t-xc)**3/(3*hw*hw))
     a=edges[:-1][mask]; b=edges[1:][mask]
     v[mask]=(primitive(b)-primitive(a))/(b-a)
+    if film:
+        # meme debit que le profil de reference (moyenne 2 v_avg sur la largeur du canal), porte par le coeur
+        cm=core[mask]
+        v[mask]=np.where(cm,2*uy*w/np.sum(dx[mask][cm]),0.)
 if np.any(v< -1e-12):
     raise ValueError('Profil Poiseuille negatif: verifier la geometrie')
 v=np.maximum(v,0.)
+# conductance de brassage des faces (m/s) : faces internes entre deux mailles de coeur, et face periodique
+both=core[:-1]&core[1:]
+eddy_G=np.where(both,1./np.where(both,dx[:-1]/2/np.where(both,film_dt,1.)+dx[1:]/2/np.where(both,film_dt,1.),1.),0.)
+eddy_G_per=(1./(dx[-1]/2/film_dt+dx[0]/2/film_dt)) if (core[-1] and core[0]) else 0.
 cin_cell=np.where(reg==2,c0,c0_conc)   # concentration d'entree de chaque colonne (diluat = region 2)
 N=nr*ny
 # variables: a=log(cNa / c0), p=phi / VT.
@@ -181,6 +233,9 @@ def residual(q,diagnostics=False):
                   Dna[:-1],Dna[1:],dx[:-1]/2,dx[1:]/2,+1)
     fcl=flux_face(cl[:,:-1],cl[:,1:],p[:,:-1],p[:,1:],
                   Dcl[:-1],Dcl[1:],dx[:-1]/2,dx[1:]/2,-1)
+    if film:
+        fna=fna-eddy_G[None,:]*(na[:,1:]-na[:,:-1])
+        fcl=fcl-eddy_G[None,:]*(cl[:,1:]-cl[:,:-1])
     # On utilise un flux different pour chaque cote jusqu'a convergence
     fnar=fna.copy(); fclr=fcl.copy()
     info=interface_data(q,na,cl,p)
@@ -195,6 +250,9 @@ def residual(q,diagnostics=False):
                       Dna[-1],Dna[0],dx[-1]/2,dx[0]/2,+1)
     fper_cl=flux_face(cl[:,-1],cl[:,0],p[:,-1],p[:,0]+uvt,
                       Dcl[-1],Dcl[0],dx[-1]/2,dx[0]/2,-1)
+    if film and eddy_G_per:
+        fper_na=fper_na-eddy_G_per*(na[:,0]-na[:,-1])
+        fper_cl=fper_cl-eddy_G_per*(cl[:,0]-cl[:,-1])
     divna[:,-1]+=fper_na/dx[-1]; divna[:,0]-=fper_na/dx[0]
     divcl[:,-1]+=fper_cl/dx[-1]; divcl[:,0]-=fper_cl/dx[0]
     for c,D,div,z in [(na,Dna,divna,+1),(cl,Dcl,divcl,-1)]:
@@ -390,7 +448,7 @@ np.savez(out,x=x,dx=dx,y=(np.arange(ny)+0.5)*dy,region=reg+1,grading=grading,
          interface_indices=interfaces,trace_na_left=info[6],trace_na_right=info[7],
          trace_cl_left=info[8],trace_cl_right=info[9],
          trace_phi_left=info[10]*VT,trace_phi_right=info[11]*VT,
-         residual_max=maxerr,converged=bool(fit.success and maxerr<1e-6),
+         film_delta=film_delta,film_dt=film_dt,film_mesh=film_mesh,core_mask=core,eddy_G=eddy_G,eddy_G_per=eddy_G_per,residual_max=maxerr,converged=bool(fit.success and maxerr<1e-6),
          solution_vector=fit.x, evaluations=fit.nfev,
          voltage=U, current_mode=current_mode, current_target=(I_target if current_mode else np.nan), c_inlet=c0, c_inlet_conc=c0_conc, uy=uy, u_avg=uy, velocity_x=v, velocity_profile=velocity_profile, temperature=T,
          boundary_type='periodic_x_danckwerts_y',

@@ -40,7 +40,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from courbe_iv import leveque, mesures, geometrie   # noqa: E402
+from courbe_iv import leveque, ilim_film, mesures, geometrie   # noqa: E402
 from transport_traceur import solve_tracer, SPECIES        # noqa: E402
 
 F = 96485.33212
@@ -156,6 +156,11 @@ def main():
     ap.add_argument('--L', type=float, default=0.01, help='longueur d ecoulement (m) ; Xie : ~0,90 (108,5 cm2 / 1,2 cm)')
     ap.add_argument('--ilim0', type=float, help='courant limite au debut (A/m2), par ex. mesure (Xie : 0,78 A / 108,5 cm2 = 71,9) ;'
                     ' defaut : Leveque. Ensuite i_lim(C_d) = ilim0 x C_d / C0')
+    ap.add_argument('--film-delta', type=float, default=0.,
+                    help='modele de film : epaisseur de la couche de diffusion imposee le long des membranes (m) ; '
+                         'la vitesse --vavg reste la vraie vitesse (defaut 0 : profil parabolique, delta issu de la vitesse)')
+    ap.add_argument('--film-dt', type=float, default=1e-5, help='brassage transverse au coeur du canal, modele de film (m2/s)')
+    ap.add_argument('--film-nf', default=None, help='mailles par film, 5 valeurs comme ED_NX (defaut : automatique)')
     ap.add_argument('--rapide', action='store_true')
     ap.add_argument('--dossier', default=None,
                     help='dossier de resultats impose (permet de lancer plusieurs calculs en parallele) ; defaut : nom horodate')
@@ -173,13 +178,22 @@ def main():
     env.update(ED_NX=nx, ED_NY=str(ny), ED_X_CEM=str(-a.cmem), ED_X_AEM=str(a.cmem_aem or a.cmem),
                ED_GRADING='10,2,10,2,10', ED_VELOCITY_PROFILE='comsol', ED_D_NA=str(a.DNa),
                ED_D_CL=str(a.DCl), ED_NEWTON_STEPS='60', ED_NEWTON_TOL='4e-7', **geometrie(a))
+    if a.film_delta > 0:
+        env.update(ED_FILM_DELTA=repr(a.film_delta), ED_FILM_DT=repr(a.film_dt))
+        if a.film_nf:
+            env['ED_FILM_NF'] = a.film_nf
 
     Vc, Vd = a.Vc, a.VR * a.Vc
     Cd = Cc = a.c0
     Rd = Rc = a.cr0
     nd0, nrd0 = Vd * Cd, Vd * Rd
     ntot0, nrtot0 = Vd * Cd + Vc * Cc, Vd * Rd + Vc * Rc
-    ilim0 = a.ilim0 or leveque(a.c0, a.DNa, a.DCl, L=a.L, h=a.wch, V0=2 * a.vavg)[0]['CEM'][1]
+    if a.ilim0:
+        ilim0 = a.ilim0
+    elif a.film_delta > 0:
+        ilim0 = ilim_film(a.c0, a.DNa, a.DCl, a.film_delta)
+    else:
+        ilim0 = leveque(a.c0, a.DNa, a.DCl, L=a.L, h=a.wch, V0=2 * a.vavg)[0]['CEM'][1]
     I_stack = a.I if a.I is not None else a.frac * ilim0 * a.A
     print(f'Empilement : N = {a.N}, A = {a.A*1e4:g} cm2, V_d = {Vd*1e3:g} L, V_c = {Vc*1e3:g} L ; '
           f'NaCl {a.c0:g} mol/m3, {a.species} {a.cr0:g} mol/m3 ; i_lim initial = {ilim0:.1f} A/m2', flush=True)
